@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RenewalRequestController;
 use App\Http\Controllers\RoomController;
@@ -71,7 +72,11 @@ Route::middleware('auth:tenant')->group(function () {
     Route::post('tenant/logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('tenant.logout');
 
-    
+
+        // Payment Routes
+    Route::get('/tenant/pay-rent', [PaymentController::class, 'index'])->name('tenant.pay_rent');
+    Route::post('/pay/initialize', [PaymentController::class, 'initialize'])->name('payment.initialize');
+    Route::get('/pay/callback', [PaymentController::class, 'callback'])->name('payment.callback');
 });
 
 require __DIR__.'/auth.php';

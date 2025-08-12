@@ -87,8 +87,8 @@
                 <div class="mt-4 sm:mt-0">
                     <div class="text-right">
                         <p class="text-sm text-gray-600">Yearly Rent</p>
-                        <p class="text-2xl font-bold text-gray-900" id="rent-amount"> {{ config('app.currency') }} {{ $tenant ? number_format($tenant->room->price, 2) : 'N/A' }}</p>
-                        <p class="text-xs text-gray-500">Since <span id="move-in-date">{{ $tenant ? \Carbon\Carbon::parse($tenant->created_at)->format('M d, Y') : 'Jan 15, 2025' }}</span></p>
+                        <p class="text-2xl font-bold text-gray-900" id="rent-amount"> {{ config('app.currency') }} {{ $payment ? number_format($payment->amount, 2) : 'N/A' }}</p>
+                        <p class="text-xs text-gray-500">Since <span id="move-in-date">{{ $payment ? \Carbon\Carbon::parse($payment->paid_at)->format('M d, Y') : 'Jan 15, 2025' }}</span></p>
                     </div>
                 </div>
             </div>
@@ -114,8 +114,21 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Method</th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200" id="payments-table">
-                            <!-- Payment rows will be inserted here -->
+                        <tbody class="bg-white divide-y divide-gray-200" id="">
+                            @forelse ($payments  as $payment)
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"> {{ \Carbon\Carbon::parse($payment->paid_at)->format('M d, Y') }} </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"> {{ $payment->amount }} </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $payment->status === 'success' ? 'text-green-700 bg-green-50' : 'text-red-700 bg-red-50' }}">
+                                            {{ $payment->status }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 text-capitalize">{{ $payment->payment_method }}</td>
+                                    @empty
+                                    
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -162,7 +175,7 @@
                     </div>
                     
                 @endif
-                @if ($renewal_request && $renewal_request->status == 'approve')
+                @if ($renewal_request && $renewal_request->status == 'approved')
                     <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
                         <strong class="font-bold">Renewal Request Approved</strong>
                         <span class="block sm:inline">Your request to renew the room has been approved. click the Pay Rent button to complete your payment</span>
@@ -187,13 +200,15 @@
                                 </button>
                             </a>
                         @endif
-                        @if ($renewal_request && $renewal_request->status == 'approve')
+                        @if ($renewal_request && $renewal_request->status == 'approved')
+                        <a href="{{ route('tenant.pay_rent') }}">
                         <button class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center space-x-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                             </svg>
                             <span>Pay Rent</span>
                         </button>
+                        </a>
                         @endif
                         <button class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center space-x-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -245,6 +260,7 @@
             </div>
         </div>
     </main>
+
 
     <script>
         // Sample data
