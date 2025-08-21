@@ -75,6 +75,7 @@ class TenantController extends Controller
             // dd($validatedData);
             // Tenant::create($validatedData);
             $tenant = new Tenant();
+            $tenant->user_id = auth()->id(); // Assuming you want to associate the tenant with the authenticated user
             $tenant->name = $request->name;
             $tenant->nickname = $request->nickname;
             $tenant->gender = $request->gender;

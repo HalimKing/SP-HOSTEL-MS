@@ -67,4 +67,8 @@ class Tenant extends Authenticatable
     {
         return $this->hasMany(RenewalRequest::class);
     }
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
